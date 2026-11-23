@@ -50,16 +50,6 @@ public class BalanceOutboxService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void deleteAllFromOutbox(List<BalanceOutbox> outbox) {
-        try {
-            balanceOutboxRepository.deleteAll(outbox);
-        } catch (Exception e) {
-            log.error("Критическая ошибка при удалении записей {} в Outbox", outbox, e);
-            throw new RuntimeException("Не удалось удалить записи в Outbox", e);
-        }
-    }
-
-    @Transactional(propagation = Propagation.MANDATORY)
     public int deleteOldProcessedEvents(LocalDateTime time) {
         try {
             return balanceOutboxRepository.deleteOldProcessedEvents(time);
@@ -68,25 +58,4 @@ public class BalanceOutboxService {
             throw new RuntimeException("Не удалось удалить записи в Outbox", e);
         }
     }
-
-    @Transactional(propagation = Propagation.MANDATORY)
-    public void saveToOutboxAndFlush(BalanceOutbox outbox) {
-        try {
-            balanceOutboxRepository.saveAndFlush(outbox);
-        } catch (Exception e) {
-            log.error("Критическая ошибка при моментальном сохранении записи {} outbox", outbox, e);
-            throw new RuntimeException("Не удалось моментально сохранить запись outbox", e);
-        }
-    }
-
-    @Transactional(propagation = Propagation.MANDATORY)
-    public void saveAllToOutboxAndFlush(List<BalanceOutbox> outbox) {
-        try {
-            balanceOutboxRepository.saveAllAndFlush(outbox);
-        } catch (Exception e) {
-            log.error("Критическая ошибка при моментальном сохранении записей {} outbox", outbox, e);
-            throw new RuntimeException("Не удалось моментально сохранить записи outbox", e);
-        }
-    }
-
 }

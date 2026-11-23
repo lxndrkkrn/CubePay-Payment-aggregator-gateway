@@ -1,4 +1,4 @@
-package org.example.balance.dtos.outbox.balancelifecycle;
+package dto.balance;
 
 public record CreateStoreBalanceOutboxDto(
         Long balanceId,

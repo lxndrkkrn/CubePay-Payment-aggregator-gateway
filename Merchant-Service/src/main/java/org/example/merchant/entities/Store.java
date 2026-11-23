@@ -12,9 +12,10 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "stores", indexes = {
-        @Index(name = "idx_store_uuid", columnList = "uuid", unique = true)
+        @Index(name = "idx_store_uuid", columnList = "uuid", unique = true),
+        @Index(name = "idx_store_public_key", columnList = "publicApiKey", unique = true)
 })
-@ToString(exclude = "secretKey")
+@ToString(exclude = "secretApiKey")
 @Getter
 @Setter
 
@@ -23,24 +24,25 @@ public class Store {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
     @Column(unique = true, nullable = false)
     private String uuid;
 
-    @NotNull @NotBlank
-    private String status = "NEW"; // or ACTIVE, DISABLE, BANNED, ERROR, STOP and more...
-
     @NotNull
-    @Column(unique = true, nullable = false)
+    private String status = "PENDING_BALANCE"; // or ACTIVE, DISABLE, BANNED, ERROR, STOP and more...
+
+    @Column(unique = true)
     private Long balanceId;
 
     @NotNull
     private Integer transactionsPerMinuteLimit = 60;
 
     @NotNull @NotBlank
-    private String secretKey;
+    private String secretApiKey;
 
-    @NotNull @NotEmpty
+    @NotNull @NotBlank
+    private String publicApiKey;
+
+    @NotNull
     private String name;
 
     @PrePersist

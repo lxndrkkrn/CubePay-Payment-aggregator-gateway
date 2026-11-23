@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/balances/main")
+@RequestMapping("/api/v1/balances/balance")
 
 public class BalanceController {
 
@@ -27,7 +27,7 @@ public class BalanceController {
     private final PayoutAppService payoutAppService;
 
     @GetMapping("/info")
-    public ResponseEntity<?> getStoreBalanceInfo(
+    public ResponseEntity<StoreBalanceInfoResponse> getStoreBalanceInfo(
             @RequestParam(value = "storeId", required = false) Long storeId,
             @RequestParam(value = "balanceId", required = false) Long balanceId,
             @RequestParam(value = "balanceUuid", required = false) String balanceUuid
@@ -40,7 +40,7 @@ public class BalanceController {
     }
 
     @GetMapping("/history")
-    public ResponseEntity<?> getHistoryByPeriodAndPage(
+    public ResponseEntity<BalanceHistoryByPeriodAndPageDto> getHistoryByPeriodAndPage(
             @RequestParam(value = "storeId", required = false) Long storeId,
             @RequestParam(value = "balanceId", required = false) Long balanceId,
             @RequestParam(value = "balanceUuid", required = false) String balanceUuid,

@@ -25,7 +25,6 @@ public class BalanceOutbox {
     @NotNull
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @NotNull
     private String idempotentKey;
 
     @NotNull @NotBlank
@@ -43,5 +42,4 @@ public class BalanceOutbox {
             this.idempotentKey = UUID.randomUUID().toString();
         }
     }
-
 }

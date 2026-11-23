@@ -3,20 +3,12 @@ package org.example.balance.components.balance;
 import dto.balance.CreateStoreBalanceDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.balance.dtos.outbox.balancelifecycle.CreateSystemBalanceOutboxDto;
 import org.example.balance.servicies.application.balance.BalanceLifecycleAppService;
-import org.example.balance.servicies.domain.balance.FindBalanceService;
 import org.example.exceptions.domain.client.BadRequest;
 import org.example.exceptions.domain.client.NotFound;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.kafka.annotation.BackOff;
 import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.annotation.RetryableTopic;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
-
-import java.rmi.ServerError;
 
 @Component
 @Slf4j

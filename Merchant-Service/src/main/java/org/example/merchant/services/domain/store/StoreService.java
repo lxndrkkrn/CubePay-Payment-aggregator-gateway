@@ -18,14 +18,15 @@ public class StoreService {
     private final StoreRepository storeRepository;
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Store createStore(String name, Long balanceId, Integer transactionsPerMinuteLimit, String secretKey) {
-        log.info("Создание магазина '{}': balance Id {}, {} tran/min limit", name, balanceId, transactionsPerMinuteLimit);
+    public Store createStore(String name, String secretKey, String publicKey) {
+        log.info("Создание магазина '{}': 180 tran/min limit, publicApiKey - {}", name, publicKey);
 
         Store store = new Store();
 
-        store.setBalanceId(balanceId);
-        store.setTransactionsPerMinuteLimit(transactionsPerMinuteLimit);
-        store.setSecretKey(secretKey);
+        store.setTransactionsPerMinuteLimit(180);
+        store.setSecretApiKey(secretKey);
+        store.setPublicApiKey(publicKey);
+        store.setName(name);
 
         storeRepository.save(store);
 

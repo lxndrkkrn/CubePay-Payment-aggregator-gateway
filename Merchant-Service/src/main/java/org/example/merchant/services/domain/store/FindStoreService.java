@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -23,14 +25,31 @@ public class FindStoreService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
-    public Store findBySecretKey(String secretKey) {
-        return storeRepository.findBySecretKey(secretKey)
+    public Store findBySecretApiKey(String secretKey) {
+        return storeRepository.findBySecretApiKey(secretKey)
                 .orElseThrow(() -> new NotFound("Магазин с таким секретным ключом не найден"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public Store findByPublicApiKey(String secretKey) {
+        return storeRepository.findByPublicApiKey(secretKey)
+                .orElseThrow(() -> new NotFound("Магазин с таким публичным ключом не найден"));
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public Store findByBalanceId(Long balanceId) {
         return storeRepository.findByBalanceId(balanceId)
                 .orElseThrow(() -> new NotFound("Магазин для баланса " + balanceId + " не найден"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public Store findById(Long id) {
+        return storeRepository.findById(id)
+                .orElseThrow(() -> new NotFound("Магазин " + id + " не найден"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<Store> findTop10ByStatus(String status) {
+        return storeRepository.findTop10ByStatus(status);
     }
 }

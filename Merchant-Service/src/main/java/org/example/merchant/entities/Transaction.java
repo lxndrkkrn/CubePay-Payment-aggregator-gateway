@@ -12,7 +12,9 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "transactions")
+@Table(name = "transactions", indexes = {
+        @Index(name = "idx_store_client_tx", columnList = "store_id, clientTransactionUuid", unique = true)
+})
 @ToString
 @Getter
 @Setter
@@ -23,15 +25,12 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
     @Column(unique = true, nullable = false)
     private String uuid;
 
     @NotNull
-    @NotBlank
     private String clientTransactionUuid;
 
-    @NotBlank
     private String bankTransactionUuid;
 
     @NotNull
@@ -40,7 +39,6 @@ public class Transaction {
     private LocalDateTime endedAt;
 
     @NotNull
-    @NotBlank
     private String status = "CREATED";
 
     @ManyToOne
@@ -55,7 +53,12 @@ public class Transaction {
     @NotNull
     @PositiveOrZero
     @Column(nullable = false, precision = 19, scale = 4)
-    private BigDecimal commissionAmount = BigDecimal.ZERO;
+    private BigDecimal commissionAmount;
+
+    @NotNull
+    @PositiveOrZero
+    @Column(nullable = false, precision = 19, scale = 4)
+    private BigDecimal commissionPercent;
 
     @NotNull
     @NotBlank
@@ -77,6 +80,8 @@ public class Transaction {
     @NotNull
     @URL
     private String redirectUrl;
+
+    private LocalDateTime expiresAt;
 
     @PrePersist
     private void init() {

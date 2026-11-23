@@ -25,7 +25,6 @@ public class Balance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
     @Column(unique = true, nullable = false)
     private String uuid;
 
@@ -33,9 +32,8 @@ public class Balance {
     private Long storeId;
 
     @NotNull
-    @NotBlank
     @Enumerated(EnumType.STRING)
-    private BalanceStatus status = BalanceStatus.NEW;
+    private BalanceStatus status = BalanceStatus.ACTIVE;
 
     @NotNull
     @PositiveOrZero

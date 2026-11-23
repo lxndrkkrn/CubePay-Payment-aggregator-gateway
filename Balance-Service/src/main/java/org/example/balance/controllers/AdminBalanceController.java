@@ -19,7 +19,7 @@ public class AdminBalanceController {
     private final BalanceLifecycleAppService balanceLifecycleAppService;
 
     @PostMapping("/system")
-    public ResponseEntity<?> createSystemBalance() {
+    public ResponseEntity<Long> createSystemBalance() {
         Long systemBalanceId = balanceLifecycleAppService.createSystemBalance();
 
         return ResponseEntity.ok(systemBalanceId);

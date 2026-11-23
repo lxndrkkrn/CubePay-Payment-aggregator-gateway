@@ -5,7 +5,7 @@ import dto.balance.CreateStoreBalanceDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.balance.dtos.outbox.balancelifecycle.ChangeBalanceStatusOutboxDto;
-import org.example.balance.dtos.outbox.balancelifecycle.CreateStoreBalanceOutboxDto;
+import dto.balance.CreateStoreBalanceOutboxDto;
 import org.example.balance.dtos.outbox.balancelifecycle.CreateSystemBalanceOutboxDto;
 import org.example.balance.entities.Balance;
 import org.example.balance.enums.balance.BalanceStatus;

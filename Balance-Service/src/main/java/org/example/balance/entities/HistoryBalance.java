@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "balance_history", indexes = {
-        @Index(name = "idx_balance_uuid", columnList = "uuid", unique = true),
+        @Index(name = "idx_history_balance_uuid", columnList = "uuid", unique = true),
 })
 @ToString
 @Getter
@@ -30,7 +30,6 @@ public class HistoryBalance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
     @Column(unique = true, nullable = false)
     private String uuid;
 
