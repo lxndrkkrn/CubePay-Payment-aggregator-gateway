@@ -6,6 +6,7 @@ import org.example.exceptions.domain.client.NotFound;
 import org.example.merchant.entities.Store;
 import org.example.merchant.entities.Transaction;
 import org.example.merchant.repository.TransactionRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,9 @@ import java.time.LocalDateTime;
 
 public class TransactionService {
 
+    @Value("${app.commission-percent:3.00}")
+    private BigDecimal commissionPercent;
+
     private final TransactionRepository transactionRepository;
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -26,24 +30,30 @@ public class TransactionService {
             String clientTransactionUuid,
             Store store,
             BigDecimal amount,
+            BigDecimal commissionAmount,
             String currency,
             String clientId,
             String clientIp,
+            LocalDateTime expiresAt,
             String callbackUrl,
             String redirectUrl
     ) {
-        log.info("Создание новой транзакции: clientTransactionUuid: {}, clientId: {}, clientIp: {}, {} {}, StoreId: {}. {}", clientTransactionUuid, clientId, clientIp, amount, currency, store.getId(), LocalDateTime.now());
+        log.info("Создание новой транзакции: clientTransactionUuid: {}, clientId: {}, clientIp: {}, {} {}, StoreId: {}. {} (Живёт до {})", clientTransactionUuid, clientId, clientIp, amount, currency, store.getId(), LocalDateTime.now(), expiresAt);
 
         Transaction transaction = new Transaction();
 
         transaction.setClientTransactionUuid(clientTransactionUuid);
         transaction.setStore(store);
         transaction.setAmount(amount);
+        transaction.setCommissionAmount(commissionAmount);
         transaction.setCurrency(currency);
         transaction.setClientId(clientId);
         transaction.setClientIp(clientIp);
+        transaction.setExpiresAt(expiresAt);
         transaction.setCallbackUrl(callbackUrl);
         transaction.setRedirectUrl(redirectUrl);
+
+        transaction.setCommissionPercent(commissionPercent);
 
         transactionRepository.save(transaction);
 
@@ -77,6 +87,11 @@ public class TransactionService {
         transactionRepository.save(transaction);
 
         log.info("Транзакция {} поменяла UUID транзакции банка на {}", uuid, bankUuid);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = false)
+    public int expireOutdatedTransactions(LocalDateTime now) {
+        return transactionRepository.expireOutdatedTransactions(now);
     }
 
 }

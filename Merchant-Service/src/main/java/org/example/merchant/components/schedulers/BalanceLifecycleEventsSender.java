@@ -31,7 +31,9 @@ public class BalanceLifecycleEventsSender {
     private final KafkaTemplate<String, String> stringKafkaTemplate;
 
     private final Map<String, String> EVENT_MAP = Map.of(
-            "CREATE_STORE", "create-store-balance-topic"
+            "CREATE_STORE", "create-store-balance-topic",
+            "PROCESS_PAYMENT_SUCCESS", "process-payment-success-topic", // <-- Сюда уже подписан твой Balance-Service!
+            "MERCHANT_WEBHOOK_NOTIFY", "merchant-webhook-topic"
     );
 
     @Scheduled(fixedDelay = 500)

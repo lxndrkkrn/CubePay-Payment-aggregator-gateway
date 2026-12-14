@@ -31,8 +31,8 @@ public class FindStoreService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
-    public Store findByPublicApiKey(String secretKey) {
-        return storeRepository.findByPublicApiKey(secretKey)
+    public Store findByPublicApiKey(String publicKey) {
+        return storeRepository.findByPublicApiKey(publicKey)
                 .orElseThrow(() -> new NotFound("Магазин с таким публичным ключом не найден"));
     }
 

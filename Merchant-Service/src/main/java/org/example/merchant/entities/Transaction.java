@@ -38,6 +38,8 @@ public class Transaction {
 
     private LocalDateTime endedAt;
 
+    private LocalDateTime expiresAt;
+
     @NotNull
     private String status = "CREATED";
 
@@ -80,8 +82,6 @@ public class Transaction {
     @NotNull
     @URL
     private String redirectUrl;
-
-    private LocalDateTime expiresAt;
 
     @PrePersist
     private void init() {

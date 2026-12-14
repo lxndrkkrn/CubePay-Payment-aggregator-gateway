@@ -3,6 +3,7 @@ package org.example.merchant.services.domain.transaction;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.NotFound;
+import org.example.merchant.entities.Store;
 import org.example.merchant.entities.Transaction;
 import org.example.merchant.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -59,8 +60,8 @@ public class FindTransactionService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
-    public long countRecentTransactionsByIp(String ip, String status, int minutesAgo) {
-        return transactionRepository.countByStatusAndIpInTimeWindow(status, ip, LocalDateTime.now().minusMinutes(minutesAgo));
+    public long countRecentTransactionsByIp(String clientIp, String status, int minutesAgo) {
+        return transactionRepository.countByStatusAndIpInTimeWindow(status, clientIp, LocalDateTime.now().minusMinutes(minutesAgo));
     }
 
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
@@ -68,5 +69,13 @@ public class FindTransactionService {
         return transactionRepository.countByStatusAndClientIdInTimeWindow(status, clientId, LocalDateTime.now().minusMinutes(minutesAgo));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public long countRecentTransactionsByClientIdAndIp(String status, String clientId, String clientIp, int minutesAgo) {
+        return transactionRepository.countByStatusAndClientIdAndClientIpInTimeWindow(status, clientId, clientIp, LocalDateTime.now().minusMinutes(minutesAgo));
+    }
 
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public boolean existByStoreIdAndClientTransactionUuid(Store store, String clientTransactionUuid) {
+        return transactionRepository.existByStoreIdAndClientTransactionUuid(store, clientTransactionUuid);
+    }
 }
