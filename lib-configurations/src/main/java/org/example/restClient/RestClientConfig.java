@@ -14,7 +14,7 @@ import java.time.Duration;
 
 public class RestClientConfig {
 
-    @Value("${app.bank.base-url:http://mock-bank:8090}")
+    @Value("${app.bank.base-url:http://bank-mock:8090}")
     private String bankBaseUrl;
 
     @Bean

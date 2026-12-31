@@ -27,7 +27,7 @@ public class BankTransaction {
     private String uuid;
 
     @NotNull
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @NotNull
     private String status = "PROCESSING";

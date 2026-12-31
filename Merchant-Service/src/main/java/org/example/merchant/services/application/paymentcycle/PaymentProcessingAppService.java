@@ -164,7 +164,7 @@ public class PaymentProcessingAppService {
                 transaction.getAmount(),
                 transaction.getCurrency(),
 
-                "http://merchant-service:8081/api/v1/webhooks/bank"
+                "http://merchant-service:8081/api/v1/merchant/pay/webhook/bank"
         );
 
         SubmitPaymentResponseDto bankResponse = bankRestClient.post()

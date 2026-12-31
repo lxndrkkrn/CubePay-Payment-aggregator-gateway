@@ -66,6 +66,9 @@ services:
     environment:
       SERVER_PORT: 8081
 
+      APP_BANK_BASE_URL: "http://bank-mock:8090"
+
+
       BANK_SECRET_KEY: "super_secret_bank_hmac_key_2026"
 
       SPRING_DATASOURCE_URL: "jdbc:postgresql://cp-postgres:5432/cp-db"
