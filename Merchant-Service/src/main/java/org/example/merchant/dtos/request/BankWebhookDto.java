@@ -6,6 +6,7 @@ public record BankWebhookDto(
         String bankTransactionUuid,
         String status,
         BigDecimal amount,
+        BigDecimal commissionBank,
         String description
 ) {
 }

@@ -24,14 +24,16 @@ public class PayoutListener {
     @KafkaListener(topics = "confirm-payout-topic", groupId = "balance-service")
     public void confirmPayoutListener(ConfirmPayoutDto event) {
         try {
-            log.info("Получено сообщение об успехе вывода дленег: {}", event != null ? event.transactionUuid() : null);
+            log.info("Получено сообщение об успехе вывода денег: bankTx={}, requestTx={}",
+                    event != null ? event.transactionUuid() : null,
+                    event != null ? event.requestTransactionUuid() : null);
             payoutAppService.confirmPayout(event);
         } catch (DataIntegrityViolationException e) {
-            log.warn("Дубликат события успеха платежа. Игнорируем");
+            log.warn("Дубликат события успеха выплаты. Игнорируем");
         } catch (BadRequest | NotFound | PaymentRequired e) {
-            log.error("Невалидное сообщение успеха вывода: {}. Отброшено", e.getMessage());
+            log.error("Невалидное сообщение успеха выплаты: {}. Отброшено", e.getMessage());
         } catch (Exception e) {
-            log.error("Временная ошибка при обработке успеха. Будет повтор", e);
+            log.error("Временная ошибка при обработке успеха выплаты. Будет повтор", e);
             throw e;
         }
     }
@@ -39,15 +41,18 @@ public class PayoutListener {
     @KafkaListener(topics = "cancel-payout-topic", groupId = "balance-service")
     public void cancelPayoutListener(CancelPayoutDto event) {
         try {
-            log.info("Получено сообщение об ошибке вывода дленег: {}", event != null ? event.transactionUuid() : null);
+            log.info("Получено сообщение об отмене вывода денег: bankTx={}, requestTx={}",
+                    event != null ? event.transactionUuid() : null,
+                    event != null ? event.requestTransactionUuid() : null);
             payoutAppService.cancelPayout(event);
         } catch (DataIntegrityViolationException e) {
-            log.warn("Дубликат события ошибки платежа. Игнорируем");
+            log.warn("Дубликат события отмены выплаты. Игнорируем");
         } catch (BadRequest | NotFound | PaymentRequired e) {
-            log.error("Невалидное сообщение ошибки вывода: {}. Отброшено", e.getMessage());
+            log.error("Невалидное сообщение отмены выплаты: {}. Отброшено", e.getMessage());
         } catch (Exception e) {
-            log.error("Временная ошибка при обработке ошибки платежа. Будет повтор", e);
+            log.error("Временная ошибка при обработке отмены выплаты. Будет повтор", e);
             throw e;
         }
     }
+
 }

@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @RequiredArgsConstructor
 
-public class BalanceLifecycleEventsSender {
+public class MerchantEventsSender {
 
     private final FindMerchantOutboxService findMerchantOutboxService;
     private final MerchantOutboxService merchantOutboxService;
@@ -32,8 +32,8 @@ public class BalanceLifecycleEventsSender {
 
     private final Map<String, String> EVENT_MAP = Map.of(
             "CREATE_STORE", "create-store-balance-topic",
-            "PROCESS_PAYMENT_SUCCESS", "process-payment-success-topic", // <-- Сюда уже подписан твой Balance-Service!
-            "MERCHANT_WEBHOOK_NOTIFY", "merchant-webhook-topic"
+            "PROCESS_PAYMENT_SUCCESS", "process-payment-success-topic",
+            "MERCHANT_WEBHOOK_NOTIFY", "merchant-webhook-topic" // notification r
     );
 
     @Scheduled(fixedDelay = 500)
@@ -63,9 +63,9 @@ public class BalanceLifecycleEventsSender {
             } catch (Exception e) {
                 log.error("Ошибка отправки Outbox ID {} в топик {}. Повторим на следующем тике.", outbox.getId(), "'create-store-balance-topic'", e);
             }
-
-            merchantOutboxService.saveAllToOutbox(outboxes);
         }
+
+        merchantOutboxService.saveAllToOutbox(outboxes);
     }
 
     @Scheduled(cron = "0 0 3 * * *")

@@ -3,7 +3,7 @@ package org.example.merchant.services.domain.outbox;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.merchant.entities.outbox.MerchantOutbox;
-import org.example.merchant.repository.outbox.MerchantOutboxRepository;
+import org.example.merchant.repositories.outbox.MerchantOutboxRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

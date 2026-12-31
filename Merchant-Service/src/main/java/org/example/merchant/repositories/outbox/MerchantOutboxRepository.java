@@ -1,4 +1,4 @@
-package org.example.merchant.repository.outbox;
+package org.example.merchant.repositories.outbox;
 
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;

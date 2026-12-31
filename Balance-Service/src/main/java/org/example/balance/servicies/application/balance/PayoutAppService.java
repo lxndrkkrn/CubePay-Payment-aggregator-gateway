@@ -65,7 +65,7 @@ public class PayoutAppService {
         Balance storeBalance = findBalanceService.findByStoreId(event.storeId());
 
         String description = "Списание замороженных средств # " + event.transactionUuid() + " ; (UUID транзакции запроса - " + event.requestTransactionUuid() + " )";
-        String idempotentKey = "PAYOUT_CONFIRM_" + event.transactionUuid();
+        String idempotentKey = "PAYOUT_CONFIRM_" + event.requestTransactionUuid();
 
         changeBalanceService.takeHoldFunds(storeBalance.getId(), event.amount(), description, idempotentKey);
 
@@ -80,7 +80,7 @@ public class PayoutAppService {
                 Instant.now()
         );
 
-        outboxService.saveToOutbox("PAYOUT_FUNDS_CANCEL", outboxDto);
+        outboxService.saveToOutbox("PAYOUT_CONFIRMED", outboxDto);
     }
 
     @Transactional
@@ -92,7 +92,7 @@ public class PayoutAppService {
         Balance storeBalance = findBalanceService.findByStoreId(event.storeId());
 
         String description = "Возврат замороженных средств # " + event.transactionUuid() + " ; (UUID транзакции запроса - " + event.requestTransactionUuid() + " )" + " Причина: " + event.cancelDescription();
-        String idempotentKey = "PAYOUT_CANCEL_" + event.transactionUuid();
+        String idempotentKey = "PAYOUT_CANCEL_" + event.requestTransactionUuid();
 
         changeBalanceService.releaseHoldFunds(storeBalance.getId(), event.amount(), description, idempotentKey);
 

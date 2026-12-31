@@ -62,6 +62,10 @@ public class Transaction {
     @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal commissionPercent;
 
+    @PositiveOrZero
+    @Column(precision = 19, scale = 4)
+    private BigDecimal commissionBank;
+
     @NotNull
     @NotBlank
     @Size(min = 3, max = 3)

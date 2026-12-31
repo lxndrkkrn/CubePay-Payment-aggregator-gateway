@@ -210,7 +210,7 @@ public class PaymentSettlementAppService {
         if (event.storeReturnAmount().compareTo(BigDecimal.ZERO) < 0 || event.feeReturnAmount().compareTo(BigDecimal.ZERO) < 0) {
             throw new BadRequest("Доля магазина и комиссия не могут быть отрицательными");
         }
-        if (event.storeReturnAmount().compareTo(BigDecimal.ZERO) > 0 && event.feeReturnAmount().compareTo(BigDecimal.ZERO) > 0) {
+        if (event.storeReturnAmount().compareTo(BigDecimal.ZERO) < 0 && event.feeReturnAmount().compareTo(BigDecimal.ZERO) < 0) {
             throw new BadRequest("Финансовые суммы должны быть строго больше нуля");
         }
     }

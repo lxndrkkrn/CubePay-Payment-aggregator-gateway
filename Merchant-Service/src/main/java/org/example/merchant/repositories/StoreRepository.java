@@ -1,4 +1,4 @@
-package org.example.merchant.repository;
+package org.example.merchant.repositories;
 
 import jakarta.persistence.LockModeType;
 import org.example.merchant.entities.Store;

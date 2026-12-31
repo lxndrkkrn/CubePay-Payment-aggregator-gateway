@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Slf4j
 
-public class BannedBalanceStrategy {
+public class BannedBalanceStrategy implements StatusStrategy {
 
     public BalanceStatus getSupportedStatus() {
         return BalanceStatus.BANNED;

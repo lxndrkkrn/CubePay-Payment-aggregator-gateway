@@ -74,4 +74,13 @@ public class StoreLifecycleAppService {
         log.info("Магазин ID {} успешно привязан к балансу ID {} и переведен в статус ACTIVE",
                 store.getId(), event.balanceId());
     }
+
+    @Transactional(readOnly = true)
+    public String getStoreSecretKey(Long storeId) {
+        if (storeId == null || storeId <= 0) {
+            throw new BadRequest("Некорректный ID магазина");
+        }
+        return findStoreService.findById(storeId).getSecretApiKey();
+    }
+
 }

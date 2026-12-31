@@ -1,6 +1,7 @@
 package org.example.restClient;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,6 +17,7 @@ public class RestClientConfig {
     @Value("${app.bank.base-url:http://mock-bank:8090}")
     private String bankBaseUrl;
 
+    @Bean
     public RestClient bankRestClient() {
 
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();

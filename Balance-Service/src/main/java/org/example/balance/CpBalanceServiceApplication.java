@@ -17,7 +17,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         org.example.kafka.DltConfig.class,
         RabbitMqConfig.class,
         org.example.security.SecurityConfig.class,
-        WebSocketConfig.class
+        WebSocketConfig.class,
+        org.example.restClient.RestClientConfig.class
 })
 
 public class CpBalanceServiceApplication {

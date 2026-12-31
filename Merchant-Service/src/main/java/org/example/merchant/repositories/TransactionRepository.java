@@ -1,4 +1,4 @@
-package org.example.merchant.repository;
+package org.example.merchant.repositories;
 
 import jakarta.persistence.LockModeType;
 import org.example.merchant.entities.Store;
@@ -70,6 +70,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM Transaction t WHERE t.uuid = :uuid")
     Optional<Transaction> findByIdForUpdate(@Param("uuid") String uuid);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Transaction t WHERE t.bankTransactionUuid = :bankTransactionUuid")
+    Optional<Transaction> findByBankTransactionUuidForUpdate(@Param("bankTransactionUuid") String bankTransactionUuid);
 
     @Modifying
     @Query("UPDATE Transaction t SET t.status = 'EXPIRED' WHERE t.status = 'CREATED' AND t.expiresAt < :now")

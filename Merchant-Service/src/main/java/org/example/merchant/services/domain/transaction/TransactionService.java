@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.NotFound;
 import org.example.merchant.entities.Store;
 import org.example.merchant.entities.Transaction;
-import org.example.merchant.repository.TransactionRepository;
+import org.example.merchant.repositories.TransactionRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -76,6 +76,20 @@ public class TransactionService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void changeTransactionBankFee(String uuid, BigDecimal fee) {
+        log.info("Смена комиссии банка на {} для транзакции {}", fee, uuid);
+
+        Transaction transaction = transactionRepository.findByUuid(uuid)
+                .orElseThrow(() -> new NotFound("Транзакция не найденна"));
+
+        transaction.setCommissionBank(fee);
+
+        transactionRepository.save(transaction);
+
+        log.info("Транзакция {} поменяла коммиссию банка на {}", uuid, fee);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void changeBankTransactionUuid(String uuid, String bankUuid) {
         log.info("Смена UUID банковской транзакции на {} для транзакции {}", bankUuid, uuid);
 
@@ -83,6 +97,7 @@ public class TransactionService {
                 .orElseThrow(() -> new NotFound("Транзакция не найденна"));
 
         transaction.setBankTransactionUuid(bankUuid);
+        transaction.setEndedAt(LocalDateTime.now());
 
         transactionRepository.save(transaction);
 

@@ -36,7 +36,9 @@ public class BalanceOutboxScheduler  {
             "PROCESS_PAYMENT_SUCCESS", "payment-settled-topic",
             "PROCESS_PAYMENT_REFUND", "refund-debited-topic",
             "PROCESS_RETURN_REFUND", "refund-compensated-topic",
-            "PAYOUT_FUNDS_FROZEN", "payout-frozen-topic"
+            "PAYOUT_FUNDS_FROZEN", "payout-frozen-topic",
+            "PAYOUT_CONFIRMED", "payout-confirmed-topic",
+            "PAYOUT_FUNDS_CANCEL", "payout-cancel-topic"
     );
 
     @Scheduled(fixedDelay = 500)

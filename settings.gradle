@@ -6,3 +6,6 @@ include 'lib-configurations'
 
 include 'Merchant-Service'
 include 'Balance-Service'
+include 'Notification-Service'
+
+include 'BankMock'

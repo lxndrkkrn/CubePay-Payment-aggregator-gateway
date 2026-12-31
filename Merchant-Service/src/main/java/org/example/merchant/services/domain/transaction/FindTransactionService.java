@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.NotFound;
 import org.example.merchant.entities.Store;
 import org.example.merchant.entities.Transaction;
-import org.example.merchant.repository.TransactionRepository;
+import org.example.merchant.repositories.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +56,12 @@ public class FindTransactionService {
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public Transaction findByBankTransactionUuid(String uuid) {
         return transactionRepository.findByBankTransactionUuid(uuid)
+                .orElseThrow(() -> new NotFound("Транзакция не найдена"));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Transaction findByBankTransactionUuidForUpdate(String uuid) {
+        return transactionRepository.findByBankTransactionUuidForUpdate(uuid)
                 .orElseThrow(() -> new NotFound("Транзакция не найдена"));
     }
 

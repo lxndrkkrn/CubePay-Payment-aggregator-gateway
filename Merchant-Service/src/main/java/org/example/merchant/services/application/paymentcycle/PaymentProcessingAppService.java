@@ -1,11 +1,14 @@
 package org.example.merchant.services.application.paymentcycle;
 
+import dto.paymentProcess.MerchantWebhookOutboxDto;
+import dto.paymentProcess.ProcessPaymentSuccessDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exceptions.domain.client.BadRequest;
 import org.example.exceptions.domain.client.TooManyRequests;
 import org.example.exceptions.domain.server.ServiceUnavailable;
 import org.example.merchant.dtos.request.BankPaymentRequestDto;
+import org.example.merchant.dtos.request.BankWebhookDto;
 import org.example.merchant.dtos.request.InitPaymentRequestDto;
 import org.example.merchant.dtos.request.SubmitCardPaymentDto;
 import org.example.merchant.dtos.response.CheckoutSessionResponseDto;
@@ -13,6 +16,7 @@ import org.example.merchant.dtos.response.InitPaymentResponseDto;
 import org.example.merchant.dtos.response.SubmitPaymentResponseDto;
 import org.example.merchant.entities.Store;
 import org.example.merchant.entities.Transaction;
+import org.example.merchant.services.domain.outbox.MerchantOutboxService;
 import org.example.merchant.services.domain.store.FindStoreService;
 import org.example.merchant.services.domain.store.StoreService;
 import org.example.merchant.services.domain.transaction.FindTransactionService;
@@ -24,6 +28,7 @@ import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -45,7 +50,9 @@ public class PaymentProcessingAppService {
     private final TransactionService transactionService;
     private final FindTransactionService findTransactionService;
 
-    private RestClient bankRestClient;
+    private final RestClient bankRestClient;
+
+    private final MerchantOutboxService merchantOutboxService;
 
     @Transactional
     public InitPaymentResponseDto initPayment(InitPaymentRequestDto dto, String publicKey) {
@@ -58,7 +65,8 @@ public class PaymentProcessingAppService {
                 dto.clientId().isEmpty() ||
                 dto.clientIp().isEmpty() ||
                 dto.callbackUrl().isEmpty() ||
-                dto.redirectUrl().isEmpty()) {
+                dto.redirectUrl().isEmpty()
+        ) {
             log.warn("Пришёл невалидный запрос на иницилизацию платежа");
             throw new BadRequest("Невалидные данные для иницилизации платежа");
         }
@@ -81,6 +89,7 @@ public class PaymentProcessingAppService {
 
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
 
+        // gateway fee
         BigDecimal commissionAmount = dto.amount()
                 .multiply(commissionPercent)
                 .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
@@ -172,6 +181,75 @@ public class PaymentProcessingAppService {
         transactionService.changeTransactionStatus(transactionUuid, "PROCESSING");
 
         return bankResponse;
+    }
+
+    @Transactional
+    public void handleBankWebhook(BankWebhookDto webhook) {
+        log.info("Получен вебхук от банка по операции {}: статус={}",
+                webhook.bankTransactionUuid(), webhook.status());
+
+        Transaction transaction = findTransactionService.findByBankTransactionUuidForUpdate(webhook.bankTransactionUuid());
+
+        if ("SUCCESS".equals(transaction.getStatus()) || "FAILED".equals(transaction.getStatus())) {
+            log.info("Транзакция {} уже в финальном статусе {}. Игнорируем дубль вебхука.",
+                    transaction.getUuid(), transaction.getStatus());
+            return;
+        }
+
+        if (!"SUCCESS".equalsIgnoreCase(webhook.status())) {
+            transactionService.changeTransactionStatus(transaction.getUuid(), "FAILED");
+
+            MerchantWebhookOutboxDto failedEvent = new MerchantWebhookOutboxDto(
+                    transaction.getUuid(),
+                    transaction.getClientTransactionUuid(),
+                    transaction.getStore().getId(),
+                    transaction.getCallbackUrl(),
+                    "FAILED",
+                    transaction.getAmount(),
+                    transaction.getCurrency()
+            );
+
+            merchantOutboxService.saveToOutbox("MERCHANT_WEBHOOK_NOTIFY", failedEvent);
+
+            return;
+        }
+
+        if (webhook.amount() == null || webhook.amount().compareTo(transaction.getAmount()) != 0) {
+            log.error("Сумма транзакции агрегатора не совпадает с суммой транзакции банка");
+            throw new BadRequest("Сумма транзакции агрегатора не совпадает с суммой транзакции банка");
+        }
+
+        transactionService.changeTransactionStatus(transaction.getUuid(), "SUCCESS");
+        transactionService.changeTransactionBankFee(transaction.getUuid(), webhook.commissionBank());
+
+        BigDecimal storeAmount = transaction.getAmount().subtract(transaction.getCommissionAmount());
+
+        ProcessPaymentSuccessDto balanceSuccessEvent = new ProcessPaymentSuccessDto(
+                transaction.getUuid(),
+                transaction.getStore().getId(),
+                transaction.getAmount(),
+                storeAmount,
+                transaction.getCommissionAmount(),
+                webhook.commissionBank(),
+                false,
+                Instant.now()
+        );
+
+        merchantOutboxService.saveToOutbox("PROCESS_PAYMENT_SUCCESS", balanceSuccessEvent);
+
+        MerchantWebhookOutboxDto successEvent = new MerchantWebhookOutboxDto(
+                transaction.getUuid(),
+                transaction.getClientTransactionUuid(),
+                transaction.getStore().getId(),
+                transaction.getCallbackUrl(),
+                "SUCCESS",
+                transaction.getAmount(),
+                transaction.getCurrency()
+        );
+
+        merchantOutboxService.saveToOutbox("MERCHANT_WEBHOOK_NOTIFY", successEvent);
+
+        log.info("Платеж {} успешно завершен. События поставлены в Очередь.", transaction.getUuid());
     }
 
 }

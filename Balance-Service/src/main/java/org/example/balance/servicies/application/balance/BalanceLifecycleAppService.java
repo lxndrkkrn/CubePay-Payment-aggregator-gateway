@@ -76,7 +76,7 @@ public class BalanceLifecycleAppService {
                     status.name()
             );
 
-            outboxService.saveToOutbox("CHANGED_BALANCE_STATUS", dto);
+            outboxService.saveToOutbox("BALANCE_STATUS_CHANGED", dto);
 
         } catch (IllegalArgumentException e) {
             log.error("Критическая ошибка при изменении статуса баланса на {}", event.status(), e);

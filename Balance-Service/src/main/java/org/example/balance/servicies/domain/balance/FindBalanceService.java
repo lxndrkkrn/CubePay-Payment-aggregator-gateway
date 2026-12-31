@@ -33,13 +33,13 @@ public class FindBalanceService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Balance findByIdForUpdate(String uuid) {
+    public Balance findByUuidForUpdate(String uuid) {
         return balanceRepository.findByUuidForUpdate(uuid)
                 .orElseThrow(() -> new NotFound("Баланс не найден"));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Balance findByUuidForUpdate(Long id) {
+    public Balance findByIdForUpdate(Long id) {
         return balanceRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new NotFound("Баланс не найден"));
     }
